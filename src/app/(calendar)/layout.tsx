@@ -11,7 +11,6 @@ import { AssistantOpenContext } from "@/components/agent/assistant-open-state";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { ComposeProvider } from "@/components/compose/compose-context";
 import { FloatingComposer } from "@/components/compose/floating-composer";
-import { LicenseIndicator } from "@/components/license-indicator";
 import { MailSearchProvider } from "@/components/mail-search/mail-search-context";
 import { MailboxProvider } from "@/components/mailbox-provider";
 import { MailboxSelector } from "@/components/mailbox-selector";
@@ -58,7 +57,6 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
                     <div className="flex min-w-0 flex-1 items-center gap-3 md:overflow-x-auto max-md:contents">
                       <div id="calendar-header-slot" className="flex min-w-0 flex-1 items-center md:min-w-max max-md:order-last max-md:basis-full max-md:pl-3 max-md:empty:hidden" />
                     </div>
-                    <LicenseIndicator />
                     <div className="flex shrink-0 items-center gap-1">
                       <Suspense fallback={null}><SettingsModal /></Suspense>
                       {assistantEnabled && <AssistantButton open={assistantOpen} onToggle={() => { setAssistantOpen((current) => !current); setAssistantFullSize(false); }} />}

@@ -14,7 +14,6 @@ import { AgentPanel } from "@/components/agent/agent-panel";
 import { AssistantButton } from "@/components/agent/use-assistant-panel";
 import { AssistantOpenContext } from "@/components/agent/assistant-open-state";
 import { DnsSkippedBanner } from "@/components/dns-skipped-banner";
-import { LicenseIndicator } from "@/components/license-indicator";
 import { DashboardNav } from "@/components/dashboard-nav";
 import { SidebarProvider } from "@/components/sidebar-state";
 import { SidebarAside, MobileMenuButton } from "@/components/sidebar-aside";
@@ -79,7 +78,6 @@ export default function DashboardLayout({
                       >
                         <HelpCircle className="h-5 w-5" />
                       </Link> */}
-                      <LicenseIndicator />
                       <div className="flex shrink-0 items-center gap-1">
                         <Suspense fallback={null}><SettingsModal /></Suspense>
                         {assistantEnabled && <AssistantButton open={assistantOpen} onToggle={() => { setAssistantOpen((current) => !current); setAssistantFullSize(false); }} />}

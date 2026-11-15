@@ -8,7 +8,6 @@ import { FloatingComposer } from "@/components/compose/floating-composer";
 import { useAssistantPanel } from "@/components/agent/use-assistant-panel";
 import { AssistantOpenContext } from "@/components/agent/assistant-open-state";
 import { SettingsModal } from "@/components/settings/settings-modal";
-import { LicenseIndicator } from "@/components/license-indicator";
 import { MailSearchProvider } from "@/components/mail-search/mail-search-context";
 import { MailboxProvider } from "@/components/mailbox-provider";
 import { MailboxSelector } from "@/components/mailbox-selector";
@@ -38,7 +37,6 @@ function DriveFrame({ children }: { children: React.ReactNode }) {
 				<header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
 					<MobileMenuButton className="ml-2" />
 					<div id="drive-header-slot" className="flex min-w-0 flex-1 items-center" />
-					<LicenseIndicator />
 					<div className="flex shrink-0 items-center gap-1">
 					  <Suspense fallback={null}><SettingsModal /></Suspense>
 					  {assistant.button}
