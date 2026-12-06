@@ -14,10 +14,15 @@ export function sortDnsRecords(records: DnsTableRecord[], hostname: string): Dns
 /** Splits an MX content such as "10 mail.example.com" into its priority and host. */
 export function toDnsTableRecord(record: { type?: string; name?: string; content?: string; priority?: number }): DnsTableRecord {
 	const content = record.content ?? "";
-	const match = record.type === "MX" ? /^(\d+)\s+(.+)$/.exec(content) : null;
+	// DnsRecord leaves type and name optional, because they mirror a Cloudflare
+	// API shape. DnsTableRecord and sortDnsRecords both need strings, so a record
+	// that arrives without them becomes empty rather than undefined.
+	const type = record.type ?? "";
+	const name = record.name ?? "";
+	const match = type === "MX" ? /^(\d+)\s+(.+)$/.exec(content) : null;
 	return {
-		type: record.type ?? "",
-		name: record.name ?? "",
+		type,
+		name,
 		value: match ? match[2] : content,
 		priority: record.priority ?? (match ? Number(match[1]) : null),
 	};

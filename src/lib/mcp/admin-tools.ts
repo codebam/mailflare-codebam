@@ -22,7 +22,11 @@ function result(value: unknown, isError = false) {
 	return { content: [{ type: "text" as const, text: JSON.stringify(value) }], isError };
 }
 
-async function responseResult(response: Response) {
+async function responseResult(response: Response | undefined) {
+	// The route handlers imported below are typed as returning Response |
+	// undefined, so an action can hand back nothing. Report that as a failure
+	// instead of throwing on response.json().
+	if (!response) return result({ error: "Request failed" }, true);
 	const data: unknown = await response.json().catch(() => ({ error: "Request failed" }));
 	return result({ status: response.status, data }, !response.ok);
 }
