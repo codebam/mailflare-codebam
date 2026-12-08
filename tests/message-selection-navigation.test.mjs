@@ -24,6 +24,16 @@ globalThis.ResizeObserver = class {
 	observe() {}
 	disconnect() {}
 };
+// jsdom has no layout engine, so every element reports clientWidth 0. The split
+// layout measures its container to pick the two-column breakpoint, which would
+// leave it permanently single-column here. Report a configurable width instead;
+// renderInbox sets a wide value for desktop renders and a narrow one otherwise.
+Object.defineProperty(globalThis.HTMLElement.prototype, "clientWidth", {
+	configurable: true,
+	get() {
+		return globalThis.__testContainerWidth ?? 0;
+	},
+});
 
 // jsdom does no layout; the split view measures its container to decide whether two columns fit.
 Object.defineProperty(dom.window.HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 1200 });
@@ -87,8 +97,21 @@ export function useSelectedMailbox() {
 }
 `],
 	["@/hooks/use-messages", `
+// The real hook returns a stable messages array and a stable updateMessages
+// callback for as long as the query does not change. Returning a fresh object
+// on every render instead would re-fire every effect that depends on them: in
+// the split view each loaded page reports itself back with onPageData, which
+// sets state, re-renders, and hands the page a new array again - an endless
+// loop. Cache one result per (folder, mailbox, offset) so identity is stable.
+const results = new Map();
 export function useMessages(folder, mailboxId, filters) {
-  return globalThis.__testMessageList(filters);
+  const key = [folder, mailboxId ?? "", filters?.offset ?? 0, filters?.read ?? "all"].join("\\u0000");
+  let result = results.get(key);
+  if (!result) {
+    result = globalThis.__testMessageList(filters);
+    results.set(key, result);
+  }
+  return result;
 }
 `],
 	["@/hooks/use-message-counts", `
@@ -221,6 +244,7 @@ globalThis.__testMessageList = (filters) => {
 async function renderInbox({ desktop = true, twoColumnReading = true } = {}) {
 	globalThis.__testIsDesktop = desktop;
 	globalThis.__testTwoColumnReading = twoColumnReading;
+	globalThis.__testContainerWidth = desktop ? 1280 : 480;
 	globalThis.__setTestPathname("/inbox");
 	const container = document.createElement("div");
 	document.body.appendChild(container);
