@@ -13,7 +13,7 @@ after(() => rmSync(outDir, { recursive: true, force: true }));
 const mocks = {
 	"next/server": "export const NextResponse = { json: (body, init) => Response.json(body, init) }",
 	"drizzle-orm": "export const eq=()=>0;",
-	"@/db/schema": "const c=new Proxy({}, {get:(_,k)=>String(k)});export const users=c;",
+	"@/db/schema": "const c=new Proxy({}, {get:(_,k)=>String(k)});export const users=c;export const domainProviderStates=c;",
 	"@/db": "export function getDb(){return {}}",
 	"../utils": "export async function requireTeamAdmin(){return {env:{},user:globalThis.__actor}}",
 	"./utils": "export const selectAccountById=async()=>({id:'u2',email:'b@example.com',name:'B',role:'user',isPrimaryAdmin:false,disabled:false,forwardingEmail:'private@example.org',passwordHash:'x'});export class AccountSecurityChangedError extends Error{};export class PasskeyOnlyPasswordError extends Error{};export const updateAccountCredentials=async()=>{};",

@@ -10,7 +10,7 @@ const bundleDirectory = mkdtempSync(join(root, "node_modules", "mailflare-dns-bu
 
 const mocks = {
 	"drizzle-orm": "export const eq=(c,v)=>({eq:[c,v]});",
-	"@/db/schema": "export const appSettings={id:'appSettings.id',resendWebhookSecret:'appSettings.resendWebhookSecret'};",
+	"@/db/schema": "export const appSettings={id:'appSettings.id',resendWebhookSecret:'appSettings.resendWebhookSecret'};export const domainProviderStates={id:'dps.id',domainId:'dps.domainId',value:'dps.value'};",
 	"@/db": "const q={from(){return q;},where(){return q;},limit(){return Promise.resolve(globalThis.__settingsRows??[]);}};export function getDb(){return {select(){return q;},insert(){return {values(){return {onConflictDoUpdate(){return Promise.resolve();}}}}}}}",
 	"@/lib/cloudflare-dns": "export async function createDnsRecord(){}export async function deleteDnsRecord(){}export async function listDnsRecords(){return [];}export async function listMxRecords(){return [];}",
 	"@/lib/domains/provision": "export const isManualZone=(z)=>z==='manual';export const shouldBindEmailCatchAllToWorker=()=>false;",

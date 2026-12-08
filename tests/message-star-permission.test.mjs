@@ -11,7 +11,7 @@ after(() => rmSync(outDir, { recursive: true, force: true }));
 const mocks = {
 	"next/server": "export const NextResponse = { json: (body, init) => Response.json(body, init) }",
 	"drizzle-orm": "export const eq=()=>0,not=()=>0,or=()=>0,and=()=>0;",
-	"@/db/schema": "export const messages={id:'id',mailboxId:'mailboxId',starred:'starred'},jmapChanges={};",
+	"@/db/schema": "export const messages={id:'id',mailboxId:'mailboxId',starred:'starred'},jmapChanges={};export const domainProviderStates={id:'dps.id',domainId:'dps.domainId',value:'dps.value'};",
 	"@/db": "const rows={from(){return rows},where(){return rows},limit(){return Promise.resolve([{id:'m1',mailboxId:'mb1',starred:false,privateDraft:false}])}};export function getDb(){return {select(){return rows},update(){return {set(values){return {where(){globalThis.__updates.push(values)}}}}}}}",
 	"@/lib/auth/cookies": "export async function getCurrentUser(){return {id:'u1'}}",
 	"@/lib/cloudflare": "export function getEnv(){return {}}",

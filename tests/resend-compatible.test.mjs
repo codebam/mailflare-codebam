@@ -13,7 +13,7 @@ after(() => rmSync(outDir, { recursive: true, force: true }));
 // The send path only needs the env it is given; the database is stubbed.
 const mocks = {
 	"@/db": "export function getDb(){throw new Error('no database in this test');}",
-	"@/db/schema": "export const appSettings={};export const domains={};",
+	"@/db/schema": "export const appSettings={};export const domains={};export const domainProviderStates={id:'dps.id',domainId:'dps.domainId',value:'dps.value'};",
 };
 
 await build({

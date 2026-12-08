@@ -14,7 +14,7 @@ const mocks = {
 	"@/lib/mailboxes/audit": "export async function createAuditLog(){}",
 	"@/lib/domains/adopt-zone": "export async function assertNoRelatedDomain(){}",
 	"drizzle-orm": "export const eq=(c,v)=>({eq:[c,v]});export const and=(...a)=>({and:a});export const ne=(c,v)=>({ne:[c,v]});export const inArray=(c,v)=>({inArray:[c,v]});",
-	"@/db/schema": "export const domains={};export const mailboxes={};",
+	"@/db/schema": "export const domains={};export const mailboxes={};export const domainProviderStates={id:'dps.id',domainId:'dps.domainId',value:'dps.value'};",
 	"@/db": "const rows={from(){return rows},where(){return rows},limit(){return Promise.resolve([])}};export function getDb(){return {select(){return rows}}}",
 	"@/lib/mailboxes/domain-addresses": "export async function ensureMailboxDomainRouting(){}",
 	"@/lib/ids": "export const newId=(p)=>p",

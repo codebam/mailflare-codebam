@@ -10,7 +10,7 @@ const outDir = mkdtempSync(join(root, "tests", ".tmp-auth-purge-"));
 after(() => rmSync(outDir, { recursive: true, force: true }));
 const mocks = {
 	"drizzle-orm": "export const lt=(c,v)=>({lt:[c,v]});export const inArray=(c,v)=>({inArray:[c,v]});",
-	"@/db/schema": "const t=(n)=>({__name:n,id:n+'.id',expiresAt:n+'.expiresAt'});export const sessions=t('sessions'),loginChallenges=t('login_challenges'),passwordResetTokens=t('password_reset_tokens'),passkeyEnrollmentGrants=t('passkey_enrollment_grants');",
+	"@/db/schema": "const t=(n)=>({__name:n,id:n+'.id',expiresAt:n+'.expiresAt'});export const sessions=t('sessions'),loginChallenges=t('login_challenges'),passwordResetTokens=t('password_reset_tokens'),passkeyEnrollmentGrants=t('passkey_enrollment_grants');export const domainProviderStates={id:'dps.id',domainId:'dps.domainId',value:'dps.value'};",
 	"@/db": `export function getDb(){return {
 		select(){return {from(table){return {where(condition){return {limit(n){
 			globalThis.__selects.push({table:table.__name,condition,limit:n});
