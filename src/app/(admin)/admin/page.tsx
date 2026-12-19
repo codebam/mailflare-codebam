@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeDollarSign, Bot, Globe2, KeyRound, Palette, Users } from "@/components/icons";
+import { Bot, Globe2, KeyRound, Palette, Users } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { AdminUpdateBanner } from "@/components/admin-update-banner";
@@ -39,13 +39,6 @@ const sections: AdminSection[] = [
 		titleKey: "admin.nav.branding",
 		descriptionKey: "admin.section.branding",
 		icon: Palette,
-		permission: "primary",
-	},
-	{
-		href: "/licenses",
-		titleKey: "admin.nav.licenses",
-		descriptionKey: "admin.section.licenses",
-		icon: BadgeDollarSign,
 		permission: "primary",
 	},
 	{
