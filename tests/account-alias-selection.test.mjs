@@ -232,30 +232,35 @@ for (const enabled of [true, false]) {
 	});
 }
 
-test("account creation still enforces admin authorization and the Team license", async (t) => {
+test("account creation enforces admin authorization; this fork lifts the license gate", async (t) => {
 	const f = await fixture(t);
 	assert.equal((await f.post("api", {}, "invalid-test-key")).status, 401);
 	assert.equal((await f.post("dashboard", {}, "invalid-test-session")).status, 403);
+	// Fork modification: accounts are managed without a Paymug license, so an
+	// inactive license no longer blocks an authenticated admin (upstream
+	// answered 403 here). Invalid credentials are still refused above.
 	f.database.db.exec("UPDATE license_settings SET state = 'inactive'");
-	assert.equal((await f.post("api")).status, 403);
-	assert.equal((await f.post("dashboard")).status, 403);
-	assert.equal(f.calls.length, 0);
+	assert.equal((await f.post("api", { username: "unlicensed-api" })).status, 201);
+	assert.equal((await f.post("dashboard", { username: "unlicensed-dash" })).status, 201);
 });
 
-test("a Pro license creates accounts only while seats remain; Team follows its seat limit; Business and unlimited Pro have no limit", async (t) => {
+test("account creation is unlimited in this fork for every license plan", async (t) => {
 	const f = await fixture(t);
 	const users = () => f.database.db.prepare("SELECT count(*) AS count FROM users WHERE disabled = 0").get().count;
-	f.database.db.exec(`UPDATE license_settings SET plan = 'pro', seat_limit = ${users()}`);
-	assert.equal((await f.post("api")).status, 403, "no seat left");
-	f.database.db.exec(`UPDATE license_settings SET seat_limit = ${users() + 1}`);
-	assert.equal((await f.post("api", { username: "seat-one" })).status, 201);
-	assert.equal((await f.post("api", { username: "seat-two" })).status, 403, "seat just used");
-	f.database.db.exec("UPDATE license_settings SET seat_limit = NULL");
-	assert.equal((await f.post("api", { username: "seat-three" })).status, 201);
-	f.database.db.exec("UPDATE license_settings SET plan = 'team', seat_limit = 1");
-	assert.equal((await f.post("api", { username: "seat-four" })).status, 403, "team keeps its seat limit");
-	f.database.db.exec("UPDATE license_settings SET plan = 'business', seat_limit = 1");
-	assert.equal((await f.post("api", { username: "seat-five" })).status, 201);
+	// Upstream capped creation by the license's plan and seat count; the fork
+	// lifts that gate, so community, pro, team and business all allow creation
+	// even with a full or one-seat limit.
+	const cases = [
+		["community", "inactive", 1],
+		["pro", "active", users()],
+		["pro", "active", null],
+		["team", "active", 1],
+		["business", "active", 1],
+	];
+	for (const [plan, state, limit] of cases) {
+		f.database.db.exec(`UPDATE license_settings SET plan = '${plan}', state = '${state}', seat_limit = ${limit === null ? "NULL" : limit}`);
+		assert.equal((await f.post("api", { username: `seat-${plan}-${state}-${limit}` })).status, 201, `${plan}/${state}/${limit}`);
+	}
 });
 
 for (const separateDomains of [false, true]) {
