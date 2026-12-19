@@ -124,9 +124,12 @@ test("an admin without user-management rights is denied", async (t) => {
 	assert.equal(sqlite.prepare("SELECT disabled FROM users WHERE id = 'u1'").get().disabled, 0);
 });
 
-test("a free installation (no Pro or Team license) is denied", async (t) => {
-	const { call } = await tools(t, "root", ["accounts"], seed.replace(/INSERT INTO license_settings.*\n/, ""));
+test("a free installation (no Pro or Team license) may manage accounts in this fork", async (t) => {
+	const { call, sqlite } = await tools(t, "root", ["accounts"], seed.replace(/INSERT INTO license_settings.*\n/, ""));
+	// Fork modification: the Paymug license gate is lifted, so bulk account tools
+	// work without a license key. The caller's user-management permission still applies.
 	const { data, isError } = await call("bulk_disable_accounts", { accounts: ["u1@example.com"] });
-	assert.equal(isError, true);
-	assert.match(data.error, /Permission denied/);
+	assert.equal(isError, false, JSON.stringify(data));
+	assert.equal(data.disabled, 1);
+	assert.equal(sqlite.prepare("SELECT disabled FROM users WHERE id = 'u1'").get().disabled, 1);
 });
